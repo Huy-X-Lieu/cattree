@@ -1,0 +1,12 @@
+0.1 · Core | 2027-01-07 | Gate A: every flow works in the browser, every test is green, and a stranger can run CatTree from the README alone.
+0.2 · Proof | 2027-01-12 | Gate B: 200 buyers, one seat, one winner. A retried payment charges once.
+1.0 · Public | 2027-01-17 | CatTree is online. A broken release heals itself, and a backup has been restored.
+1.1 · Fliers | 2027-02-02 | Gate F: a classmate scans a printed code and lands on the flier. Sending survives a crash.
+1.2 · Seats and waitlist | 2027-03-05 | Gate P: one winner for every seat, and a returned seat goes to the next person in line.
+1.3 · Three copies | 2027-03-14 | Gate C: three copies share one seat count, and an update fails no request.
+1.4 · Campus | 2027-04-23 | Gate K: 5,000 students register and withdraw, and every rule holds.
+1.5 · Attacks and failures | no date yet | Gate S: a game day with a written postmortem.
+1.6 · High traffic | no date yet | Gate H: tens of thousands of requests per second for one event, measured.
+1.7 · Live activity | no date yet | Gate L: an admin watches a rush live, and the numbers can be replayed.
+1.8 · Online events | no date yet | Gate O: a ticket opens its own meeting, and 2,000 people join within a minute.
+1.9 · Video ads | no date yet | Gate V: a video ad plays, and its views are counted honestly.

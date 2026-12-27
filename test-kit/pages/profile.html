@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_users.js" defer></script>
+</head>
+<body data-page="profile">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <h1>My profile</h1>
+    <p class="hint"><span id="email"></span>, with CatTree since <span id="member-since"></span></p>
+    <div class="split halves">
+      <form method="post" id="profile-form" class="sheet">
+        <h2>Name and phone</h2>
+        <div class="field"><label for="firstName">First name</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="50" required></div>
+        <div class="field"><label for="lastName">Last name</label><input id="lastName" name="lastName" autocomplete="family-name" maxlength="50" required></div>
+        <div class="field"><label for="phone">Phone <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+        <button>Save</button>
+      </form>
+      <form method="post" id="password-form" class="sheet">
+        <h2>Password</h2>
+        <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></div>
+        <button>Change it</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

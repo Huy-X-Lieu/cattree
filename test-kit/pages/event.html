@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_events.js" defer></script>
+</head>
+<body data-page="event">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <p><a href="/home.html">All events</a></p>
+    <article id="event" class="event">
+      <div id="poster"></div>
+      <div>
+        <p id="category" class="kicker"></p>
+        <h1 id="title"></h1>
+        <p id="summary" class="lead"></p>
+        <section id="hold" class="sheet" aria-label="Seats"></section>
+        <dl id="facts"></dl>
+        <p id="description"></p>
+        <p class="hint">Hosted by <span id="host"></span></p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

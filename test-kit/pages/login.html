@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_users.js" defer></script>
+</head>
+<body data-page="login">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main" class="narrow">
+    <h1>Log in</h1>
+    <p class="lead">Use the email you registered with.</p>
+    <form method="post" id="login-form">
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="wide">Log in</button>
+    </form>
+    <hr>
+    <p>New here? <a id="register-link" href="/register.html">Create an account</a></p>
+  </main>
+</body>
+</html>

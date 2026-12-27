@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My venues · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_organizer.js" defer></script>
+</head>
+<body data-page="venues">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <div class="toolbar"><h1>My venues</h1><a class="button plain" href="/organizer.html">Back to my events</a></div>
+    <div class="split">
+      <section>
+        <ul id="venues" class="list"></ul>
+        <p id="nothing" class="empty" hidden>No venue yet. A study room counts.</p>
+      </section>
+      <form method="post" id="venue-form" class="sheet">
+        <h2 id="form-heading">A new venue</h2>
+        <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100" required></div>
+        <div class="columns">
+          <div class="field"><label for="kind">Kind</label>
+            <select id="kind" name="kind">
+              <option value="STUDY_ROOM">Study room</option>
+              <option value="CLASSROOM">Classroom</option>
+              <option value="HALL">Hall</option>
+              <option value="OUTDOOR">Outdoor</option>
+              <option value="OTHER">Other</option>
+            </select></div>
+          <div class="field"><label for="capacity">Places</label><input id="capacity" name="capacity" type="number" min="1" max="50000" required></div>
+        </div>
+        <div class="field"><label for="addressLine1">Address</label><input id="addressLine1" name="addressLine1" maxlength="100" required></div>
+        <div class="field"><label for="addressLine2">Second line <span class="optional">(optional)</span></label><input id="addressLine2" name="addressLine2" maxlength="100"></div>
+        <div class="columns">
+          <div class="field"><label for="city">City</label><input id="city" name="city" maxlength="60" required></div>
+          <div class="field"><label for="region">State or region</label><input id="region" name="region" maxlength="60" required></div>
+          <div class="field"><label for="postalCode">Postal code</label><input id="postalCode" name="postalCode" maxlength="12" required></div>
+          <div class="field"><label for="country">Country</label><input id="country" name="country" minlength="2" maxlength="2" placeholder="US" required></div>
+        </div>
+        <div class="field"><label for="timeZone">Time zone</label><select id="timeZone" name="timeZone"></select></div>
+        <div class="actions"><button id="save">Save the venue</button><button id="new" type="button" class="plain" hidden>Start a new one</button></div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

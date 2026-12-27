@@ -1,0 +1,52 @@
+name: cattree
+
+x-every-service: &every-service
+  restart: unless-stopped
+  logging:
+    driver: local                          # rotates by itself; the default log grows until the disk is full
+
+services:
+  caddy:
+    image: caddy:2
+    <<: *every-service
+    ports: ["80:80", "443:443"]            # the only two doors to the internet
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data                         # the certificates live here
+    environment:
+      SITE: ${SITE}
+
+  app:
+    image: ${IMAGE}:${TAG}
+    <<: *every-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CATTREE_VERSION: ${TAG}
+      CATTREE_DB_PASSWORD: ${CATTREE_DB_PASSWORD}
+    volumes:
+      - posters:/data/posters
+    depends_on:
+      mysql:
+        condition: service_healthy
+    mem_limit: 700m
+
+  mysql:
+    image: mysql:9.7
+    <<: *every-service
+    environment:
+      MYSQL_DATABASE: cattree
+      MYSQL_USER: cattree
+      MYSQL_PASSWORD: ${CATTREE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u cattree -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  caddy:
+  posters:
+  mysql:

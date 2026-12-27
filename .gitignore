@@ -101,4 +101,9 @@ Desktop.ini
 *.swo
 *~
 *.bak
-*.tmp
+*.
+
+
+
+/data/
+.env

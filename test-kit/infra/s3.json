@@ -1,0 +1,20 @@
+{
+  "identities": [
+    {
+      "name": "cattree",
+      "credentials": [
+        {
+          "accessKey": "cattree-dev",
+          "secretKey": "cattree-dev-secret"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}

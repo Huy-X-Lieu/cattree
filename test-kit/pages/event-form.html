@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New event · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_organizer.js" defer></script>
+</head>
+<body data-page="event-form">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <div class="toolbar">
+      <h1 id="heading">New event</h1>
+      <div class="actions" id="after-save" hidden>
+        <span id="state" class="status"></span>
+        <button id="publish" type="button">Publish</button>
+        <a id="see" class="button plain" href="/home.html">See it as a visitor</a>
+      </div>
+    </div>
+    <div class="split">
+      <form method="post" id="event-form">
+        <section class="sheet">
+          <h2>What it is</h2>
+          <div class="field"><label for="title">Title</label><input id="title" name="title" maxlength="100" required></div>
+          <div class="field"><label for="summary">One line for the list</label><input id="summary" name="summary" maxlength="200" required></div>
+          <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="2000" required></textarea></div>
+          <div class="columns">
+            <div class="field"><label for="category">Category</label><select id="category" name="category"><option value="MUSIC">Music</option><option value="SPORTS">Sports</option><option value="THEATER">Theater</option><option value="COMEDY">Comedy</option><option value="TALK">Talk</option><option value="OTHER">Other</option></select></div>
+            <div class="field"><label for="organizerName">Host’s name</label><input id="organizerName" name="organizerName" maxlength="100" required></div>
+            <div class="field"><label for="minAge">Minimum age <span class="optional">(optional)</span></label><input id="minAge" name="minAge" type="number" min="0" max="99"></div>
+          </div>
+        </section>
+        <section class="sheet">
+          <h2>Where</h2>
+          <fieldset class="field" aria-label="Format">
+            <label class="choice"><input type="radio" name="format" value="IN_PERSON" checked> In person, at one of your venues</label>
+            <label class="choice"><input type="radio" name="format" value="ONLINE"> Online, on Zoom</label>
+          </fieldset>
+          <div id="in-person" class="field"><label for="venueId">Venue</label><select id="venueId" name="venueId"></select>
+            <p id="no-venues" class="hint" hidden>You have no venue yet. <a href="/venues.html">Add one</a></p></div>
+          <div id="online" hidden>
+            <div class="field"><label for="joinUrl">Zoom link <span class="optional">(needed before you publish)</span></label><input id="joinUrl" name="joinUrl" type="url" maxlength="500" placeholder="https://zoom.us/j/…">
+              <p class="hint">Only ticket holders ever see it.</p></div>
+            <div class="field"><label for="timeZone">Time zone</label><select id="timeZone" name="timeZone"></select></div>
+          </div>
+        </section>
+        <section class="sheet">
+          <h2>When</h2>
+          <p class="hint">All times are meant in <b id="zone"></b>, where the event happens.</p>
+          <div class="columns">
+            <div class="field"><label for="doorsOpenAt">Doors open</label><input id="doorsOpenAt" name="doorsOpenAt" type="datetime-local" required></div>
+            <div class="field"><label for="startsAt">Starts</label><input id="startsAt" name="startsAt" type="datetime-local" required></div>
+            <div class="field"><label for="endsAt">Ends</label><input id="endsAt" name="endsAt" type="datetime-local" required></div>
+            <div class="field"><label for="salesStartAt">Sales open</label><input id="salesStartAt" name="salesStartAt" type="datetime-local" required></div>
+            <div class="field"><label for="salesEndAt">Sales end</label><input id="salesEndAt" name="salesEndAt" type="datetime-local" required></div>
+          </div>
+        </section>
+        <section class="sheet">
+          <h2>Seats and price</h2>
+          <div class="columns">
+            <div class="field"><label for="capacity">Seats</label><input id="capacity" name="capacity" type="number" min="1" max="50000" required>
+              <p id="capacity-hint" class="hint" hidden>The number of seats can change from Day 11 on.</p></div>
+            <div class="field"><label for="price">Price in dollars</label><input id="price" name="price" type="number" min="0" max="999999.99" step="0.01" value="0" required><p class="hint">0 makes it free.</p></div>
+            <div class="field"><label for="maxPerOrder">Seats for each order</label><input id="maxPerOrder" name="maxPerOrder" type="number" min="1" max="4" value="4" required></div>
+          </div>
+          <button id="save">Save</button>
+        </section>
+      </form>
+      <div>
+        <form method="post" id="poster-form" class="sheet">
+          <h2>Poster</h2>
+          <div id="poster"><p class="hint">Save the event first, and then add its poster.</p></div>
+          <div id="poster-fields" hidden>
+            <div class="field"><label for="file">A JPEG or PNG, up to 5 MB</label><input id="file" name="file" type="file" accept="image/png,image/jpeg" required></div>
+            <button id="upload" class="plain">Upload</button>
+          </div>
+        </form>
+        <form method="post" id="cancel-form" class="sheet" hidden>
+          <h2>Cancel the event</h2>
+          <div class="field"><label for="reason">Why?</label><input id="reason" name="reason" maxlength="200" required>
+            <p class="hint">Everybody loses their seats, and a cancelled event never comes back.</p></div>
+          <button id="cancel" class="danger">Cancel this event</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

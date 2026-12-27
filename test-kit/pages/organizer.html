@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My events · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_organizer.js" defer></script>
+</head>
+<body data-page="organizer">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <div class="toolbar">
+      <h1>My events</h1>
+      <div class="actions">
+        <a class="button" href="/event-form.html">New event</a>
+        <a class="button plain" href="/venues.html">Venues</a>
+        <a class="button plain" href="/door.html">At the door</a>
+      </div>
+    </div>
+    <div class="toolbar"><form id="status"><fieldset class="chips" aria-label="Status">
+        <label class="chip"><input type="radio" name="status" value="" checked><span>All</span></label>
+        <label class="chip"><input type="radio" name="status" value="DRAFT"><span>Drafts</span></label>
+        <label class="chip"><input type="radio" name="status" value="PUBLISHED"><span>Published</span></label>
+        <label class="chip"><input type="radio" name="status" value="CANCELLED"><span>Cancelled</span></label>
+      </fieldset></form></div>
+    <ul id="events" class="list"></ul>
+    <p id="nothing" class="empty" hidden>Nothing here yet. Anybody with an account can host: <a href="/venues.html">add a venue</a> first, or plan an online event.</p>
+    <div id="pager"></div>
+  </main>
+</body>
+</html>

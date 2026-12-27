@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CatTree">
+  <rect width="64" height="64" rx="14" fill="#0c234b"/>
+  <path d="M29 48h6v10h-6z" fill="#8a93a6"/>
+  <rect x="10" y="42" width="44" height="8" rx="4" fill="#8a93a6"/>
+  <path d="M17 42c0-7 2.500-11.500 5.500-14L20.800 10.500 29 17.800a16 16 0 0 1 6 0l8.200-7.300L41.500 28c3 2.500 5.500 7 5.500 14z" fill="#ffffff"/>
+  <circle cx="26.500" cy="27" r="2.400" fill="#0c234b"/>
+  <circle cx="37.500" cy="27" r="2.400" fill="#0c234b"/>
+  <path d="M29.800 32.300h4.400L32 34.900z" fill="#0c234b"/>
+</svg>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_events.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <h1>What’s on</h1>
+    <p class="lead">Hold a seat, and it’s yours for 5 minutes while you pay.</p>
+    <form id="filters" role="search">
+      <div class="search">
+        <div class="field"><label for="q">Title</label><input id="q" name="q" type="search" placeholder="A word from the title"></div>
+        <div class="field"><label for="city">City</label><input id="city" name="city" placeholder="Tucson"></div>
+        <div class="field"><label for="format">Place</label>
+          <select id="format" name="format">
+            <option value="">Anywhere</option>
+            <option value="IN_PERSON">In person</option>
+            <option value="ONLINE">Online</option>
+          </select></div>
+        <button>Search</button>
+      </div>
+      <fieldset id="categories" aria-label="Category"></fieldset>
+    </form>
+    <ul id="events" class="list"></ul>
+    <p id="nothing" class="empty" hidden>No event fits these filters. Try another word or another city.</p>
+    <div id="pager"></div>
+  </main>
+</body>
+</html>

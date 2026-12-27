@@ -1,0 +1,42 @@
+  # Add this job to .github/workflows/ci.yml, below the job "test".
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency: production                    # one deploy at a time
+    env:
+      IMAGE: ghcr.io/huy-x-lieu/cattree-spring
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: target
+      - run: docker build -t "$IMAGE:$GITHUB_SHA" .
+      - name: Start it once, and ask for its version
+        run: |
+          docker network create smoke
+          docker run -d --name mysql --network smoke -e MYSQL_DATABASE=cattree -e MYSQL_USER=cattree \
+            -e MYSQL_PASSWORD=smoke -e MYSQL_ROOT_PASSWORD=smoke mysql:9.7
+          docker run -d --name app --network smoke --restart on-failure -p 8080:8080 -e SPRING_PROFILES_ACTIVE=prod \
+            -e CATTREE_DB_PASSWORD=smoke -e CATTREE_VERSION="$GITHUB_SHA" "$IMAGE:$GITHUB_SHA"
+          for i in $(seq 1 90); do
+            curl -fs localhost:8080/api/health | grep "$GITHUB_SHA" && exit 0
+            sleep 1
+          done
+          docker logs app
+          exit 1
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: docker push "$IMAGE:$GITHUB_SHA"
+      - name: Tell the server
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          echo "$HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "deploy@${{ vars.DEPLOY_HOST }}" "$GITHUB_SHA"

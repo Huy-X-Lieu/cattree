@@ -1,0 +1,125 @@
+# The servers that CatTree's later phases need, on your own computer. Never use this file in production.
+#
+# Choose what runs in the file .env, next to this one. Add a word when a phase begins:
+#     COMPOSE_PROFILES=fliers                               Phase F
+#     COMPOSE_PROFILES=fliers,events,redis                  Phase C, Days 16 to 18
+#     COMPOSE_PROFILES=fliers,events,redis,mysql            Phase C, Days 19 and 20
+# The other words are login (Phase K), watch (Phase H) and video (Phase V).
+#
+#     docker compose up -d          starts them
+#     docker compose ps             shows what runs
+#     docker compose stop           stops them, and keeps their data
+#     docker compose down -v        throws them away, data included
+#
+# Every port is open to 127.0.0.1 only, so nobody else in your Wi-Fi can reach these servers.
+
+name: cattree
+
+services:
+
+  # ---------------------------------------------------------------- fliers (Phase F)
+  mongo:
+    profiles: [fliers]
+    image: mongo:8.2
+    container_name: cattree-mongo
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongo:/data/db"]
+
+  mailpit:                              # catches every email; its inbox is at http://localhost:8025
+    profiles: [fliers]
+    image: axllent/mailpit:latest
+    container_name: cattree-mailpit
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
+  # ---------------------------------------------------------------- events (Phase C, Day 16)
+  kafka:
+    profiles: [events]
+    image: apache/kafka:4.1.1
+    container_name: cattree-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # After the first hello, a broker tells each client which address to use from then on.
+      # A program on your computer must hear "localhost:9092", and a pod in the cluster must hear "kafka:29092".
+      # So the broker listens twice, and each door gives its own answer.
+      KAFKA_LISTENERS: COMPUTER://:9092,CLUSTER://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: COMPUTER://localhost:9092,CLUSTER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: COMPUTER:PLAINTEXT,CLUSTER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: CLUSTER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1            # one broker can't keep three copies
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    ports: ["127.0.0.1:9092:9092"]
+    volumes: ["kafka:/var/lib/kafka/data"]
+
+  # ---------------------------------------------------------------- redis (Phase C, Day 18)
+  redis:
+    profiles: [redis]
+    image: redis:8
+    container_name: cattree-redis
+    ports: ["127.0.0.1:6379:6379"]
+
+  # ---------------------------------------------------------------- mysql (Phase C, Day 19)
+  # A pod can't reach the MySQL that runs on your computer, so the cluster days use this one.
+  # Both want port 3306: stop yours first with  brew services stop mysql@9.7
+  mysql:
+    profiles: [mysql]
+    image: mysql:9.7
+    container_name: cattree-mysql
+    environment:
+      MYSQL_DATABASE: cattree
+      MYSQL_USER: cattree
+      MYSQL_PASSWORD: ${CATTREE_DB_PASSWORD:?set it in ~/.zshrc, as on Day 1}
+      MYSQL_ROOT_PASSWORD: ${CATTREE_DB_PASSWORD}
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: ["mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u cattree -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 20
+
+  # ---------------------------------------------------------------- login (Phase K)
+  login:                                # the practice university; its admin pages are at http://localhost:8180 (admin, dev-only)
+    profiles: [login]
+    image: quay.io/keycloak/keycloak:26.4
+    container_name: cattree-login
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: dev-only
+    ports: ["127.0.0.1:8180:8080"]
+    volumes: ["./login:/opt/keycloak/data/import:ro"]
+
+  # ---------------------------------------------------------------- watch (Phase H)
+  grafana:                              # Grafana, Prometheus, Tempo and Loki in one box: http://localhost:3000 (admin, admin)
+    profiles: [watch]
+    image: grafana/otel-lgtm:latest
+    container_name: cattree-grafana
+    ports: ["127.0.0.1:3000:3000", "127.0.0.1:4318:4318"]
+
+  nginx:                                # the one-second cache in front of CatTree: http://localhost:8081
+    profiles: [watch]
+    image: nginx:1.29
+    container_name: cattree-nginx
+    ports: ["127.0.0.1:8081:8081"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]     # Linux needs this line; Docker Desktop knows the name already
+
+  # ---------------------------------------------------------------- video (Phase V)
+  s3:                                   # speaks the language of Amazon S3
+    profiles: [video]
+    image: chrislusf/seaweedfs:latest
+    container_name: cattree-s3
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/s3.json"]
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["./s3.json:/etc/s3.json:ro", "s3:/data"]
+
+volumes:
+  mongo:
+  kafka:
+  mysql:
+  s3:

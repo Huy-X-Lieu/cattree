@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_sales.js" defer></script>
+</head>
+<body data-page="checkout">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main" class="middle">
+    <h1 id="heading">Checkout</h1>
+    <p id="explain" class="lead" hidden></p>
+    <div id="checkout" hidden>
+      <section class="sheet order">
+        <div class="toolbar"><h2 id="event-title"></h2><span id="state" class="status"></span></div>
+        <p><span id="event-where"></span><br><span id="event-when"></span></p>
+        <div id="time">
+          <b id="left" role="timer"></b>
+          <p><strong>left to pay</strong><br>At 0:00 the seats go back on sale.</p>
+          <progress id="bar" max="300" value="300" aria-label="Time left"></progress>
+        </div>
+        <div>
+          <table id="amounts"></table>
+          <p class="hint">Order <span id="order-number" class="code"></span></p>
+        </div>
+        <form method="post" id="pay-form">
+          <fieldset id="cards">
+            <legend>Choose a test card</legend>
+            <label class="choice"><input type="radio" name="card" value="tok_ok" checked> A card that works</label>
+            <label class="choice"><input type="radio" name="card" value="tok_declined"> A card that gets declined</label>
+          </fieldset>
+          <button id="pay" class="wide"></button>
+          <p class="hint">CatTree is a study project. It never asks for a real card, and no real money moves.</p>
+        </form>
+      </section>
+      <div id="leave" class="toolbar">
+        <p>Changed your mind? Releasing puts the seats back on sale right away.</p>
+        <button id="release" type="button" class="plain">Release the seats</button>
+      </div>
+    </div>
+    <p id="next" hidden></p>
+  </main>
+</body>
+</html>

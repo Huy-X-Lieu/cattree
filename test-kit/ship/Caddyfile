@@ -1,0 +1,24 @@
+{$SITE} {
+	encode zstd gzip
+
+	@small {
+		path /api/*
+		not path /api/organizer/events/*/poster
+	}
+	request_body @small {
+		max_size 64KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
+		-Server
+	}
+
+	reverse_proxy app:8080 {
+		lb_try_duration 30s
+		lb_try_interval 250ms
+	}
+}

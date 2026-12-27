@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_users.js" defer></script>
+</head>
+<body data-page="register">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main" class="narrow">
+    <h1>Create an account</h1>
+    <p class="lead">One account is enough to buy tickets and to host events.</p>
+    <form method="post" id="register-form">
+      <div class="field"><label for="firstName">First name</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="50" required></div>
+      <div class="field"><label for="lastName">Last name</label><input id="lastName" name="lastName" autocomplete="family-name" maxlength="50" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></div>
+      <div class="field"><label for="phone">Phone <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+15205550123"></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" required>
+        <p class="hint">8 to 64 characters. A few unrelated words make a good one.</p></div>
+      <button class="wide">Create account</button>
+    </form>
+    <hr>
+    <p>Already here? <a id="login-link" href="/login.html">Log in</a></p>
+  </main>
+</body>
+</html>

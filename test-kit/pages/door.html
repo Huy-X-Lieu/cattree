@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>At the door · CatTree</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui_common.js" defer></script>
+  <script src="/ui_door.js" defer></script>
+</head>
+<body data-page="door">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header id="nav"></header>
+  <p id="message" class="message" hidden></p>
+  <main id="main">
+    <div class="toolbar"><h1>At the door</h1></div>
+    <form method="post" id="scan-form" class="sheet">
+      <div class="field"><label for="code">Ticket code</label><input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus required></div>
+      <button>Check in</button>
+      <button id="camera" type="button" class="plain" hidden>Use the camera</button>
+    </form>
+    <video id="video" playsinline muted hidden></video>
+    <div id="result" role="status"></div>
+    <ul id="log"></ul>
+  </main>
+</body>
+</html>
