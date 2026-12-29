@@ -28,6 +28,10 @@ public class Event {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private EventCategory category;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    private EventFormat format;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venue_id")
     private Venue venue;
@@ -51,7 +55,7 @@ public class Event {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private EventStatus status;
 
-    private String poster_key;
+    private String posterKey;
     private Instant publishedAt;
     private Instant cancelledAt;
     private String cancelReason;
@@ -244,12 +248,12 @@ public class Event {
         this.status = status;
     }
 
-    public String getPoster_key() {
-        return poster_key;
+    public String getPosterKey() {
+        return posterKey;
     }
 
-    public void setPoster_key(String poster_key) {
-        this.poster_key = poster_key;
+    public void setPosterKey(String posterKey) {
+        this.posterKey = posterKey;
     }
 
     public Instant getPublishedAt() {
