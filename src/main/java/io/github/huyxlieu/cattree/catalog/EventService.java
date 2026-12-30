@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -32,7 +33,7 @@ public class EventService {
     public EventView get(Long id){
         Optional<Event> event = eventRepository.findById(id);
         if(event.isEmpty() || event.get().getStatus() != EventStatus.PUBLISHED)
-            throw new RuntimeException("Event not found.");
+            throw new NoSuchElementException("Event not found.");
         return EventView.from(event.get(), Instant.now(clock));
     }
 }
