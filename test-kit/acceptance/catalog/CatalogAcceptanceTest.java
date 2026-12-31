@@ -61,6 +61,9 @@ class CatalogAcceptanceTest extends ApiTest {
         assertThat(list("&size=500").<Integer>json("$.size")).as("size is capped at 50").isEqualTo(50);
         assertError(visitor().get("/api/events?page=-1"), 400, "VALIDATION");
         assertError(visitor().get("/api/events?page=2147483647&size=50"), 400, "VALIDATION");
+        ApiClient.Response nothing = visitor().get("/api/events?size=0");
+        assertError(nothing, 400, "VALIDATION");
+        assertThat(nothing.<List<String>>json("$.errors[*].field")).as("the answer names what's wrong").containsExactly("size");
     }
 
     @Test
@@ -73,6 +76,21 @@ class CatalogAcceptanceTest extends ApiTest {
         assertThat(list("&q=jazz").<List<Integer>>json("$.items[*].id")).as("q ignores letter case").containsExactly((int) jazz);
         assertThat(list("&q=zzzz").<Integer>json("$.totalItems")).isZero();
         assertThat(visitor().get("/api/events?category=JAZZ").status()).isEqualTo(400);
+    }
+
+    /** The Spec's twelve. A column that's too short refuses the longest word, and an enum that lacks one answers 400. */
+    @Test
+    void everyCategoryFitsIntoTheTableAndFiltersTheList() {
+        city = TestData.unique("City");
+        for (String category : List.of("CAREER_FAIR", "INFO_SESSION", "WORKSHOP", "INTERVIEW_PRACTICE", "NETWORKING", "HACKATHON",
+                "TALK", "MUSIC", "SPORTS", "THEATER", "COMEDY", "OTHER")) {
+            long id = data.event().city(city).set("category", category).save();
+
+            ApiClient.Response only = list("&category=" + category);
+
+            assertThat(only.<List<Integer>>json("$.items[*].id")).as(category).containsExactly((int) id);
+            assertThat(only.<String>json("$.items[0].category")).isEqualTo(category);
+        }
     }
 
     @Test
@@ -114,6 +132,7 @@ class CatalogAcceptanceTest extends ApiTest {
         long hall = data.event().set("title", word).save();
 
         assertThat(visitor().get("/api/events?q=" + word).<List<Integer>>json("$.items[*].id")).containsExactlyInAnyOrder((int) online, (int) hall);
+        assertThat(visitor().get("/api/events?size=1&q=" + word).<Integer>json("$.totalItems")).as("the total counts the online event, too").isEqualTo(2);
         ApiClient.Response onlyOnline = visitor().get("/api/events?format=ONLINE&q=" + word);
         assertThat(onlyOnline.<List<Integer>>json("$.items[*].id")).containsExactly((int) online);
         assertThat(onlyOnline.<List<Object>>json("$.items[*].city")).containsOnlyNulls();

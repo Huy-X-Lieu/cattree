@@ -3,10 +3,11 @@ task | 5F6B7A | Work that no user sees and every user needs
 bug | D73A4A | Something breaks its promise
 spike | 8250DF | A question with a time limit. The result is an answer, not code
 needs refinement | FBCA04 | Not ready: its acceptance criteria are still missing
-sprint 1 | C5DEF5 | Dec 27 to 30: somebody can sign up and draft an event
+sprint 1 | C5DEF5 | Dec 27 to Jan 1: somebody can sign up and draft an event
 sprint 2 | C5DEF5 | Jan 2 to 7: somebody can buy a ticket
 sprint 3 | C5DEF5 | Jan 7 to 12: the numbers prove it
 sprint 4 | C5DEF5 | Jan 12 to 17: anybody can reach it
+browser | E4E7EC | JavaScript: what happens on the pages
 foundation | E4E7EC | Project, database, errors, demo data, CI
 catalog | E4E7EC | What visitors see: the list and one event
 accounts | E4E7EC | Sign up, log in, who may do what

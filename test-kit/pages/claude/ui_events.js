@@ -2,7 +2,7 @@
 
 /* ---------- The list ---------- */
 
-const CATEGORIES = ['MUSIC', 'SPORTS', 'THEATER', 'COMEDY', 'TALK', 'OTHER'];
+const CATEGORIES = ['CAREER_FAIR', 'INFO_SESSION', 'WORKSHOP', 'INTERVIEW_PRACTICE', 'NETWORKING', 'HACKATHON', 'TALK', 'MUSIC', 'SPORTS', 'THEATER', 'COMEDY', 'OTHER'];
 
 /** The filters live in the page's address, so that a filtered list can be bookmarked, shared and reached with the Back button. */
 async function initHome() {
@@ -77,7 +77,9 @@ function drawEvent(event, me) {
   byId('host').textContent = event.organizerName;
 
   const clock = { hour: 'numeric', minute: '2-digit' };
-  const facts = [['Starts', showTime(event.startsAt, event.timeZone)], ['Ends', showTime(event.endsAt, event.timeZone, clock)], ['Doors', showTime(event.doorsOpenAt, event.timeZone, clock)]];
+  const day = instant => showTime(instant, event.timeZone, { dateStyle: 'short' });
+  const ends = day(event.endsAt) === day(event.startsAt) ? clock : undefined;      // a hackathon ends on another day, so its end needs a date
+  const facts = [['Starts', showTime(event.startsAt, event.timeZone)], ['Ends', showTime(event.endsAt, event.timeZone, ends)], ['Doors', showTime(event.doorsOpenAt, event.timeZone, clock)]];
   if (event.venue) {
     const { name, addressLine1, addressLine2, city, region, postalCode } = event.venue;
     facts.push(['Where', [name, [addressLine1, addressLine2].filter(Boolean).join(', '), `${city}, ${region} ${postalCode}`].join('\n')]);

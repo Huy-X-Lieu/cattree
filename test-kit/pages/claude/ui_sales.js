@@ -9,6 +9,9 @@ let attemptKey;                // names one attempt to pay, so that a repeated r
 async function initCheckout() {
   onSubmit(byId('pay-form'), pay);
   byId('release').addEventListener('click', () => whileBusy(byId('release'), giveBack));
+  document.addEventListener('visibilitychange', () => {                  // a laptop that slept, or a tab that was hidden: ask again how much time is left
+    if (!document.hidden && sale?.status === 'HELD') loadSale();
+  });
   if (await loadNavForUser()) await loadSale();
 }
 

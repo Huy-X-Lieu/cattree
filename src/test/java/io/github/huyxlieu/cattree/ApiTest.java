@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** What the acceptance tests share: the running app, a database helper and a way to log in. Claude wrote this file. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "cattree.demo-data=false")
 @ActiveProfiles("test")
 abstract class ApiTest {
 

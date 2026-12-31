@@ -1,8 +1,9 @@
 # Manual checks
 
-The tests prove the API. This list proves the pages, and it takes about 30 minutes.
-Copy it to `docs/manual-checks.md`. Run rows 1 to 30 on Day 9, all of them at Gate B, and again before every release.
-Write the date beside a row when it passes. When a row fails, first decide who is wrong: the page or the API's contract.
+The tests prove the API. This list proves the pages, and it takes about 35 minutes.
+Copy it to `docs/manual-checks.md` on the first JavaScript Sunday. Each of your scripts names the rows that belong to it.
+Run rows 1 to 30 on Day 9, all of them at Gate B, and again before every release.
+Write the date beside a row when it passes. When a row fails, first decide who is wrong: the script, the API, or the contract.
 
 Start with an empty database, so that the app loads fresh demo data, and use two windows: a normal one and a private one.
 
@@ -10,11 +11,11 @@ Start with an empty database, so that the app loads fresh demo data, and use two
 
 | | Do this | You must see |
 | --- | --- | --- |
-| 1 | Open `http://localhost:8080/` | twelve events with their posters, the soonest first |
+| 1 | Open `http://localhost:8080/` | twelve events with their posters, the soonest first, and six more on the second page |
 | 2 | Choose **Music**, then **Online**, then type `lo-fi` | fewer events each time; the address of the page changes with every filter |
 | 3 | Reload the page, then open the same address in the private window | the same filtered list |
 | 4 | Open *Postmortem Club* | a time in New York, no address, and no Zoom link anywhere, not even in the network tab |
-| 5 | Open *Storm Season* | the time when sales open, and no button |
+| 5 | Open *Storm Season*, on the second page | the time when sales open, and no button |
 | 6 | Press **Log in to hold seats** on another event, and register a new account there | you come back to that event, logged in |
 
 ## A buyer
@@ -49,6 +50,7 @@ Start with an empty database, so that the app loads fresh demo data, and use two
 ## Somebody who lies
 
 Open the browser’s developer tools, and use its console. Every answer must be a 4xx, and nothing in the database may change.
+Begin with this line. It brings your own function into the console: `const { callApi } = await import('/ui_common.js');`
 
 | | Type this as alice | You must see |
 | --- | --- | --- |
@@ -66,6 +68,17 @@ Open the browser’s developer tools, and use its console. Every answer must be 
 | 32 | Lower the seats of an event below the number already taken | a refusal that names the number |
 | 33 | Restart the app while you’re logged in, and reload the page | you’re still logged in |
 | 34 | In the network tab, choose **Offline**, press **Pay**, go online, and press it again | one payment in the database |
+
+## Your own scripts
+
+| | Do this | You must see |
+| --- | --- | --- |
+| 35 | In the network tab, choose **3G**, and click five categories as fast as you can | the events of the last one |
+| 36 | Open `/event.html?id=../me` with the network tab open | one request to `/api/me`, for the bar, and not two; a sentence, and a way back |
+| 37 | Hold a seat, open another tab for three minutes, and come back | the same time left as on your phone’s stopwatch |
+| 38 | Set your computer’s clock ten minutes ahead, and reload the checkout | the same time left as before |
+| 39 | Log in at `/login.html?next=/%09/example.com` | CatTree’s own home page, not `example.com` |
+| 40 | Open *Build It by Breakfast*, and then *Desert Strings* | the hackathon ends on the next day, with a date; the concert’s end is only a time |
 
 ## On your phone
 

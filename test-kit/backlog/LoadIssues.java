@@ -1,9 +1,15 @@
-// Loads CatTree's backlog into GitHub Issues: 18 labels, 12 milestones and 142 issues, in order.
+// Loads CatTree's backlog into GitHub Issues: 19 labels, 12 milestones and 142 issues, in order.
 //
-//     java test-kit/backlog/LoadIssues.java          shows what it would do, and changes nothing
-//     java test-kit/backlog/LoadIssues.java --go     does it, in about five minutes
+//     java test-kit/backlog/LoadIssues.java                    shows what it would do, and changes nothing
+//     java test-kit/backlog/LoadIssues.java --go               does it, in about five minutes
 //
-// Run it in the project's root folder, before your first pull request. Issues and pull requests share one
+// The twelve issues for the browser came later, so they have a command of their own. It also gives eight older
+// issues their new text, unless you've changed them yourself:
+//
+//     java test-kit/backlog/LoadIssues.java --browser          shows what it would do, and changes nothing
+//     java test-kit/backlog/LoadIssues.java --browser --go     does it, in half a minute
+//
+// Run it in the project's root folder. The 142 have to be there before your first pull request. Issues and pull requests share one
 // counter, so in a new repository CAT-17 becomes #17. If it stops halfway, start it again: it asks GitHub
 // what is there already, and goes on after that.
 //
@@ -17,15 +23,17 @@ record Issue(int number, String title, List<String> labels, String milestone, St
 void main(String[] args) throws Exception {
     if (!Files.isDirectory(backlog)) stop("I can't find " + backlog + ". Run me in the folder that holds pom.xml.");
     try {
-        run(List.of(args).contains("--go"));
+        boolean go = List.of(args).contains("--go");
+        if (List.of(args).contains("--browser")) browser(go);
+        else run(go);
     } catch (GhFailed ex) {
         stop("GitHub's tool stopped with this message:\n" + ex.getMessage() + "\nOnce that's repaired, start me again. I'll go on where I stopped.");
     }
 }
 
 void run(boolean go) throws Exception {
-    List<Issue> issues = readIssues();
-    String name = gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner");
+    List<Issue> issues = readIssues("issues");
+    String name = nameOfRepository();
     int there = countLoaded(issues);
 
     IO.println("Repository:  " + name);
@@ -39,6 +47,94 @@ void run(boolean go) throws Exception {
     Map<String, String> milestones = createMilestones();
     load(issues, there, milestones);
     IO.println("Done. Have a look: gh issue list --label \"sprint 1\"");
+}
+
+/** Loads the twelve issues JS 1 to JS 12. GitHub gives them the next free numbers. */
+void browser(boolean go) throws Exception {
+    List<Issue> issues = readIssues("browser");
+    if (countLoaded(readIssues("issues")) < 142) stop("The backlog comes first: java test-kit/backlog/LoadIssues.java --go");
+    Map<String, String> numbers = numbersByKey();
+    List<Issue> missing = issues.stream().filter(issue -> !numbers.containsKey(key(issue))).toList();
+
+    IO.println("Repository:  " + nameOfRepository());
+    IO.println("Loaded:      " + (issues.size() - missing.size()) + " of " + issues.size() + " issues for the browser");
+    if (!go) {
+        missing.forEach(issue -> IO.println("  new:       " + issue.title()));
+        renewTexts(false);
+        IO.println("Nothing has been changed. Add --browser --go to do it.");
+        return;
+    }
+    if (!missing.isEmpty()) {
+        for (String[] label : table("labels.txt")) {
+            if (label[0].equals("browser")) gh("label", "create", label[0], "--color", label[1], "--description", label[2], "--force");
+        }
+        Map<String, String> milestones = createMilestones();
+        int failures = 0;
+        while (!missing.isEmpty()) {
+            Issue issue = missing.getFirst();
+            try {
+                create(issue, milestones.get(issue.milestone()));
+                IO.println("  loaded:    " + issue.title());
+                missing = missing.subList(1, missing.size());
+                failures = 0;
+                Thread.sleep(1_200);
+            } catch (GhFailed ex) {
+                if (++failures > 5) throw ex;
+                IO.println("GitHub said no: " + ex.getMessage());
+                IO.println("I'll wait for a minute, and then go on.");
+                Thread.sleep(60_000);
+                Map<String, String> now = numbersByKey();     // perhaps the issue is there, and only the answer got lost
+                missing = missing.stream().filter(left -> !now.containsKey(key(left))).toList();
+            }
+        }
+    }
+    renewTexts(true);
+    IO.println("");
+    IO.println("Send these lines to Claude, and the cards on your board get their numbers:");
+    Map<String, String> all = numbersByKey();
+    issues.forEach(issue -> IO.println(key(issue) + " = #" + all.get(key(issue))));
+}
+
+/** "JS 4 · Sign up, and come back to where I was" has the key "JS 4". You may change the words after it. */
+String key(Issue issue) {
+    return issue.title().split(" · ")[0];
+}
+
+Map<String, String> numbersByKey() throws Exception {
+    Map<String, String> numbers = new HashMap<>();
+    gh("api", "--paginate", repo + "/issues?state=all&per_page=100&sort=created&direction=asc", "--jq", ".[] | [.number, .title] | @tsv")
+            .lines().map(line -> line.split("\t", 2)).forEach(issue -> numbers.putIfAbsent(issue[1].split(" · ")[0], issue[0]));
+    return numbers;
+}
+
+/** changed.txt names the issues whose text is new, each with the fingerprints of its older texts. A text that you've changed stays yours. */
+void renewTexts(boolean go) throws Exception {
+    List<Issue> issues = readIssues("issues");
+    for (String[] line : table("changed.txt")) {
+        Issue issue = issues.get(Integer.parseInt(line[0]) - 1);
+        String now = tidy(gh("api", repo + "/issues/" + line[0], "--jq", ".body"));
+        if (now.equals(tidy(issue.body()))) continue;
+        if (!List.of(line[1].split(" ")).contains(fingerprint(now))) {
+            IO.println("  yours:     #" + line[0] + " has a text of your own, so I leave it alone. My new one is in issues/CAT-" + String.format("%03d", issue.number()) + ".md");
+        } else if (go) {
+            gh("api", "--method", "PATCH", repo + "/issues/" + line[0], "-F", "body=" + inFile(issue.body()), "--jq", ".number");
+            IO.println("  new text:  #" + line[0] + "  " + issue.title());
+        } else {
+            IO.println("  new text:  #" + line[0] + "  " + issue.title());
+        }
+    }
+}
+
+String tidy(String text) {
+    return text.replace("\r\n", "\n").strip();
+}
+
+String fingerprint(String text) throws Exception {
+    return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+}
+
+String nameOfRepository() throws Exception {
+    return gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner");
 }
 
 /** Creates the issues one after the other. GitHub allows about 80 new things per minute and 500 per hour. */
@@ -120,9 +216,9 @@ Map<String, String> createMilestones() throws Exception {
 }
 
 /** One file for each issue: three lines about it, a line with ---, and then its text. */
-List<Issue> readIssues() throws IOException {
+List<Issue> readIssues(String folder) throws IOException {
     List<Issue> issues = new ArrayList<>();
-    try (Stream<Path> files = Files.list(backlog.resolve("issues"))) {
+    try (Stream<Path> files = Files.list(backlog.resolve(folder))) {
         for (Path file : files.filter(f -> f.toString().endsWith(".md")).sorted().toList()) {
             String[] parts = Files.readString(file).replace("\r\n", "\n").split("\n---\n", 2);
             Map<String, String> head = new HashMap<>();

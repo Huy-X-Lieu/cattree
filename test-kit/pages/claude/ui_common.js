@@ -163,10 +163,14 @@ function goToLogin() {
   location.assign('/login.html?next=' + encodeURIComponent(location.pathname + location.search));
 }
 
-/** Where to go after the login. Only an address on this site counts, so a link can't send a user to somebody else's page. */
+/**
+ * Where to go after the login. Only an address on this site counts, so a link can't send a user to somebody else's page.
+ * The browser's own parser decides, and not a pattern: it knows that //evil.example, /\evil.example and a tab between two slashes all lead away.
+ */
 function nextAddress() {
   const next = fromAddress('next') ?? '/home.html';
-  return /^\/[^/\\]/.test(next) ? next : '/home.html';
+  const url = URL.canParse(next, location.origin) ? new URL(next, location.origin) : null;
+  return url?.origin === location.origin ? url.href : '/home.html';
 }
 
 /** Asks who is logged in, and draws the bar at the top. */
