@@ -1,6 +1,8 @@
 package io.github.huyxlieu.cattree.catalog;
 
 import io.github.huyxlieu.cattree.common.NotFoundException;
+import io.github.huyxlieu.cattree.demo.DemoEvent;
+import io.github.huyxlieu.cattree.demo.DemoUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,4 +39,5 @@ public class EventService {
             throw new NotFoundException("EVENT_NOT_FOUND", "Event not found.");
         return EventView.from(event.get(), Instant.now(clock));
     }
+
 }

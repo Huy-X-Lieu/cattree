@@ -5,5 +5,5 @@ import io.github.huyxlieu.cattree.catalog.Venue;
 
 import java.util.List;
 
-public record DemoData(List<DemoUser> users, List<Venue> venues, List<Event> events) {
+public record DemoData(List<DemoUser> users, List<DemoVenue> venues, List<DemoEvent> events) {
 }
